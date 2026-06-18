@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Laravel CD Demo — TRI UGM</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #7c1c2e 0%, #ef4444 100%);
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .logo {
+      width: 48px; height: 48px;
+      background: #fff;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+    header h1 { font-size: 22px; font-weight: 700; }
+    header p  { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+    .badge {
+      margin-left: auto;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    main { max-width: 860px; margin: 40px auto; padding: 0 20px; }
+    .status-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 20px;
+    }
+    .stat { text-align: center; }
+    .stat-val { font-size: 26px; font-weight: 700; color: #f87171; }
+    .stat-val.green { color: #4ade80; }
+    .stat-label { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    #health-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #14532d;
+      color: #4ade80;
+      border: 1px solid #166534;
+      margin-bottom: 24px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+    .card h2 { font-size: 16px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+    .input-row { display: flex; gap: 10px; margin-bottom: 20px; }
+    input[type="text"] {
+      flex: 1; padding: 10px 16px;
+      background: #0f172a; border: 1px solid #475569;
+      border-radius: 10px; color: #e2e8f0; font-size: 14px; outline: none;
+    }
+    input[type="text"]:focus { border-color: #f87171; }
+    button {
+      padding: 10px 20px; background: #ef4444; color: #fff;
+      border: none; border-radius: 10px; font-size: 14px;
+      font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #dc2626; }
+    button.secondary { background: #475569; }
+    button.secondary:hover { background: #334155; }
+    button.small { padding: 5px 12px; font-size: 12px; border-radius: 6px; }
+    .task-list { list-style: none; }
+    .task-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; background: #0f172a;
+      border: 1px solid #1e293b; border-radius: 10px; margin-bottom: 8px;
+    }
+    .task-item.done .task-title { text-decoration: line-through; color: #64748b; }
+    .task-title { flex: 1; font-size: 14px; }
+    .btn-row { display: flex; gap: 6px; }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+    .tag.done { background: #14532d; color: #4ade80; }
+    .tag.todo { background: #4c1d24; color: #f87171; }
+    .api-box {
+      background: #0f172a; border: 1px solid #334155;
+      border-radius: 10px; padding: 14px 18px;
+      font-family: 'Courier New', monospace; font-size: 13px;
+      color: #fca5a5; white-space: pre-wrap;
+      max-height: 180px; overflow-y: auto;
+    }
+    footer { text-align: center; padding: 32px 20px; color: #475569; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🔴</div>
+  <div>
+    <h1>Laravel CD Demo</h1>
+    <p>Bukti teknis CI/CD GitHub Actions — Program Studi TRI, Universitas Gadjah Mada</p>
+  </div>
+  <div class="badge">Laravel PHP Framework</div>
+</header>
+
+<main>
+  <div id="health-badge">
+    <div class="dot"></div>
+    <span id="health-text">Mengecek status...</span>
+  </div>
+
+  <div class="status-card">
+    <div class="stat">
+      <div class="stat-val green" id="stat-status">—</div>
+      <div class="stat-label">Status Aplikasi</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-framework">—</div>
+      <div class="stat-label">Framework</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-version">—</div>
+      <div class="stat-label">Versi Laravel</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-php">—</div>
+      <div class="stat-label">Versi PHP</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📋 Task Manager — Demo CRUD Laravel</h2>
+    <div class="input-row">
+      <input type="text" id="task-input" placeholder="Tambah task baru..."/>
+      <button onclick="addTask()">+ Tambah</button>
+    </div>
+    <ul class="task-list" id="task-list">
+      <li style="color:#64748b;font-size:14px;">Memuat task...</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🔍 Response /api/health (Live)</h2>
+    <div class="api-box" id="api-response">Memuat...</div>
+  </div>
+</main>
+
+<footer>
+  Implementasi Continuous Deployment Otomatis Web Application Menggunakan GitHub Actions pada VPS<br/>
+  Program Studi Teknologi Rekayasa Internet — Universitas Gadjah Mada
+</footer>
+
+<script>
+  const BASE = '/api';
+
+  async function fetchHealth() {
+    try {
+      const res  = await fetch(`${BASE}/health`);
+      const data = await res.json();
+      document.getElementById('health-text').textContent    = 'Aplikasi Laravel berjalan normal';
+      document.getElementById('stat-status').textContent    = data.status?.toUpperCase() || '—';
+      document.getElementById('stat-framework').textContent = data.framework || '—';
+      document.getElementById('stat-version').textContent   = data.version   || '—';
+      document.getElementById('stat-php').textContent       = data.php       || '—';
+      document.getElementById('api-response').textContent   = JSON.stringify(data, null, 2);
+    } catch(e) {
+      document.getElementById('health-text').textContent = 'Gagal terhubung';
+    }
+  }
+
+  async function fetchTasks() {
+    const res  = await fetch(`${BASE}/tasks`);
+    const data = await res.json();
+    const list = document.getElementById('task-list');
+    list.innerHTML = '';
+    if (!data.data?.length) {
+      list.innerHTML = '<li style="color:#64748b;font-size:14px;padding:12px 0;">Belum ada task.</li>';
+      return;
+    }
+    data.data.forEach(t => {
+      const li = document.createElement('li');
+      li.className = `task-item ${t.done ? 'done' : ''}`;
+      li.innerHTML = `
+        <span class="task-title">${t.title}</span>
+        <span class="tag ${t.done ? 'done' : 'todo'}">${t.done ? 'Selesai' : 'Belum'}</span>
+        <div class="btn-row">
+          <button class="small secondary" onclick="toggleTask(${t.id})">${t.done ? 'Batal' : 'Selesai'}</button>
+          <button class="small" onclick="deleteTask(${t.id})" style="background:#ef4444">Hapus</button>
+        </div>`;
+      list.appendChild(li);
+    });
+  }
+
+  async function addTask() {
+    const inp = document.getElementById('task-input');
+    if (!inp.value.trim()) return;
+    await fetch(`${BASE}/tasks`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ title: inp.value.trim() })
+    });
+    inp.value = '';
+    fetchTasks();
+  }
+
+  async function toggleTask(id) {
+    await fetch(`${BASE}/tasks/${id}`, { method: 'PUT', headers: { 'Accept': 'application/json' } });
+    fetchTasks();
+  }
+
+  async function deleteTask(id) {
+    await fetch(`${BASE}/tasks/${id}`, { method: 'DELETE', headers: { 'Accept': 'application/json' } });
+    fetchTasks();
+  }
+
+  document.getElementById('task-input').addEventListener('keypress', e => {
+    if (e.key === 'Enter') addTask();
+  });
+
+  fetchHealth();
+  fetchTasks();
+  setInterval(fetchHealth, 10000);
+</script>
+</body>
+</html>
